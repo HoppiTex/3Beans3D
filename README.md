@@ -1,5 +1,5 @@
 # 3Beans
-A contimuatiom of an low-level 3DS emulator.
+A continuation of an low-level 3DS emulator.
 
 ### What this fork is
 This fork is coded by ai...
@@ -7,7 +7,9 @@ No i am not proid of it, no i do not fully understand the cods, BUT if it works,
 
 This fork fixes many bugs and crashes that the original 3Beans prject has.
 And on top of that it implememts full online functionality while (hopefully) staying true to the original philosophy. we also add gyro, webcam and other support things to make it a viable option for any 3ds game.
+
 ---
+
 ### Overview
 3Beans emulates the 3DS at a low level, which means that it runs the entire OS as if it were on real hardware. It can
 boot the home menu and launch some games, but it's still young and has plenty of issues. It has both software and
