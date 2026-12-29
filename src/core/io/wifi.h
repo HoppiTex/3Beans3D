@@ -22,12 +22,22 @@
 #include <cstdint>
 #include <deque>
 #include <queue>
+#include <deque>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+#include "wpa2.h"
 
 class Core;
+class NetBackend;
 
 class Wifi {
 public:
     Wifi(Core &core): core(core) {}
+    ~Wifi();
+
+    void netPoll();
 
     void readBlock();
     void writeBlock();
@@ -78,6 +88,34 @@ private:
     uint32_t xtensaRam[0xC0000] = {};
     uint8_t bootStage = 0;
 
+    // Virtual access point and network state
+    struct ProbedSsid {
+        bool valid = false;
+        uint8_t len = 0;
+        uint8_t ssid[32] = {};
+    };
+
+    NetBackend *net = nullptr;
+    ProbedSsid probes[16];
+    uint16_t epService[8] = {};
+    uint8_t ctrlEp = 1;
+    bool apConnected = false;
+    bool linkSecured = false;
+    int bootCycle = 0;
+    uint32_t pollTick = 0; // Milliseconds of emulated time since the chip was created
+    bool pollScheduled = false;
+    std::deque<std::pair<uint32_t, std::function<void()>>> delayedActions; // (due tick, action), ordered by due tick
+    std::vector<uint16_t> scanChannels; // Frequencies (MHz) from the last SET_CHANNEL_PARAMS
+    std::map<std::string, uint16_t> homeChannels; // Channel NWM stored for each saved network; survives chip resets
+    bool handshakeComplete = false;
+    Wpa2Authenticator authenticator;
+    static const uint8_t stationMac[6];
+    uint8_t resetCause = 0;
+    bool resetPending = false;
+    int resetPolls = 0;
+    int resetTry = 0;
+    static const uint8_t apBssid[6];
+
     std::queue<uint16_t> dataFifo16;
     std::queue<uint32_t> dataFifo32;
     std::deque<uint8_t> mboxes[8];
@@ -121,6 +159,7 @@ private:
     uint32_t readXtensa(uint32_t address);
     void writeXtensa(uint32_t address, uint32_t value);
 
+    void coldReset();
     void bmiDone(int i);
     void bmiReadMemory(int i);
     void bmiWriteMemory(int i);
@@ -131,6 +170,29 @@ private:
     void htcConnectService(int i);
     void htcSetupComplete(int i);
     void wmiGetChanList(int i);
+    void wmiCommand(int i, uint16_t length);
+    void wmiSetProbedSsid(const std::vector<uint8_t> &body);
+    void wmiStartScan(int i);
+    void wmiSetChannelParams(int i, const std::vector<uint8_t> &body);
+    void wmiExtension(int i, const std::vector<uint8_t> &body);
+    void wmiConnect(int i, const std::vector<uint8_t> &body);
+    void wmiDisconnect(int i, uint8_t reason);
+    void wmiData(int i, uint8_t eid, uint16_t length);
+
+    void sendHtc(int i, uint8_t eid, uint8_t flags, uint8_t ctrl0, const std::vector<uint8_t> &payload);
+    void sendEvent(int i, uint16_t id, const std::vector<uint8_t> &body);
+    void sendBssInfo(int i, const uint8_t *ssid, uint8_t length, bool secured = false, uint16_t frequency = 2437, uint32_t delayMs = 0);
+    void sendScanComplete(int i, uint32_t delayMs = 0);
+    void runAfter(uint32_t delayMs, const std::function<void()> &action);
+    bool scanning(uint16_t frequency) const;
+    void sendEapol(const std::vector<uint8_t> &eapol);
+    void signalRx();
+    std::string passphraseFor(const std::string &ssid) const;
+    bool useShortBssHeader() const;
+    void sendCredit(int i, uint8_t eid, uint8_t credits);
+    void deliverFrame(const std::vector<uint8_t> &frame);
+    bool startNet();
+    std::vector<uint8_t> readBytes(int i, size_t count);
 
     template <typename T> T readMbox(int i);
     uint8_t readRxLookahead(int i, int j);

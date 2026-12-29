@@ -75,6 +75,9 @@ private:
     void fpsLimiter(wxCommandEvent &event);
     void cartAutoBoot(wxCommandEvent &event);
     template <int i> void dspBackend(wxCommandEvent &event);
+    template <int i> void wifiBackend(wxCommandEvent &event);
+    void wifiDot11(wxCommandEvent &event);
+    void wifiCredits(wxCommandEvent &event);
     void gpuSettings(wxCommandEvent &event);
     void pathSettings(wxCommandEvent &event);
     void inputBindings(wxCommandEvent &event);

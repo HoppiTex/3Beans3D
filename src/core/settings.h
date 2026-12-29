@@ -41,11 +41,21 @@ namespace Settings {
     extern int gpuFragShader;
     extern int systemType;
     extern int unitType;
+    extern int wifiBackend;
+    extern int wifiDot11;
+    extern int wifiCredits;
+    extern int wifiBssFormat;
+    extern int wifiAutoScan;
+    extern int wifiScanDelay;
 
     extern std::string boot11Path;
     extern std::string boot9Path;
     extern std::string nandPath;
     extern std::string sdPath;
+    extern std::string wifiApName;
+    extern std::string wifiPassphrase;
+    extern std::string wifiNetworks;
+    extern std::string wifiTapName;
     extern std::string basePath;
 
     void add(std::vector<Setting> &extra);

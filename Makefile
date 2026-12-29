@@ -2,7 +2,8 @@ NAME := 3beans
 BUILD := build
 META := meta
 SRCS := src src/core src/core/arm src/core/convert src/core/dsp src/core/gpu src/core/io src/core/memory src/desktop
-ARGS := -O3 -flto -std=c++11 -DLOG_LEVEL=0
+LOG ?= 0
+ARGS := -O3 -flto -std=c++11 -DLOG_LEVEL=$(LOG)
 LIBS := $(shell pkg-config --libs portaudio-2.0 epoxy)
 INCS := $(shell pkg-config --cflags portaudio-2.0 epoxy)
 
@@ -25,6 +26,20 @@ else
     ARGS += -no-pie
     LIBS += -lGL
   endif
+endif
+
+# Networking via libslirp is enabled automatically when it's installed (override with SLIRP=0 or SLIRP=1);
+# the glue code currently supports Linux and macOS only
+ifeq ($(OS),Windows_NT)
+  SLIRP := 0
+else
+  SLIRP ?= $(shell pkg-config --exists slirp 2>/dev/null && echo 1 || echo 0)
+endif
+
+ifeq ($(SLIRP),1)
+  ARGS += -DUSE_SLIRP
+  LIBS += $(shell pkg-config --libs slirp)
+  INCS += $(shell pkg-config --cflags slirp)
 endif
 
 CPPFILES := $(foreach dir,$(SRCS),$(wildcard $(dir)/*.cpp))

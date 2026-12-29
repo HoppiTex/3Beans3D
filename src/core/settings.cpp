@@ -30,11 +30,21 @@ namespace Settings {
     int gpuFragShader = 0;
     int systemType = 0;
     int unitType = 0;
+    int wifiBackend = 0; // 0 = off, 1 = user-mode NAT (libslirp), 2 = TAP device
+    int wifiDot11 = 0; // 0 = 802.3 data frames, 1 = 802.11 data frames
+    int wifiCredits = 1; // HTC flow control: offer a credit pool and report credits back after every guest packet
+    int wifiScanDelay = 60; // milliseconds of emulated time before scan results arrive (0 = immediately)
+    int wifiAutoScan = 1; // answer directed probes without a START_SCAN
+    int wifiBssFormat = 0; // 0 = 16-byte BSS info header (rssi, 32-bit IE mask), 1 = 12-byte version 2 header
 
     std::string boot11Path = "boot11.bin";
     std::string boot9Path = "boot9.bin";
     std::string nandPath = "nand.bin";
     std::string sdPath = "sd.img";
+    std::string wifiApName = "3Beans-Net";
+    std::string wifiNetworks; // Per-network passphrases: "SSID=passphrase|SSID2=passphrase2"
+    std::string wifiPassphrase; // WPA2 passphrase of the saved connection to emulate (empty = open networks only)
+    std::string wifiTapName = "3beans0";
     std::string basePath = ".";
 
     std::vector<Setting> settings = {
@@ -47,10 +57,20 @@ namespace Settings {
         Setting("gpuFragShader", &gpuFragShader, false),
         Setting("systemType", &systemType, false),
         Setting("unitType", &unitType, false),
+        Setting("wifiBackend", &wifiBackend, false),
+        Setting("wifiDot11", &wifiDot11, false),
+        Setting("wifiCredits", &wifiCredits, false),
+        Setting("wifiBssFormat", &wifiBssFormat, false),
+        Setting("wifiAutoScan", &wifiAutoScan, false),
+        Setting("wifiScanDelay", &wifiScanDelay, false),
         Setting("boot11Path", &boot11Path, true),
         Setting("boot9Path", &boot9Path, true),
         Setting("nandPath", &nandPath, true),
-        Setting("sdPath", &sdPath, true)
+        Setting("sdPath", &sdPath, true),
+        Setting("wifiApName", &wifiApName, true),
+        Setting("wifiPassphrase", &wifiPassphrase, true),
+        Setting("wifiNetworks", &wifiNetworks, true),
+        Setting("wifiTapName", &wifiTapName, true)
     };
 }
 

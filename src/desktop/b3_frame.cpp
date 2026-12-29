@@ -37,6 +37,11 @@ enum FrameEvent {
     CART_AUTO_BOOT,
     DSP_INTERP,
     DSP_HLE,
+    MENU_NET_OFF,
+    MENU_NET_SLIRP,
+    MENU_NET_TAP,
+    MENU_NET_DOT11,
+    MENU_NET_CREDITS,
     GPU_SETTINGS,
     PATH_SETTINGS,
     INPUT_BINDINGS,
@@ -55,6 +60,11 @@ EVT_MENU(FPS_LIMITER, b3Frame::fpsLimiter)
 EVT_MENU(CART_AUTO_BOOT, b3Frame::cartAutoBoot)
 EVT_MENU(DSP_INTERP, b3Frame::dspBackend<0>)
 EVT_MENU(DSP_HLE, b3Frame::dspBackend<1>)
+EVT_MENU(MENU_NET_OFF, b3Frame::wifiBackend<0>)
+EVT_MENU(MENU_NET_SLIRP, b3Frame::wifiBackend<1>)
+EVT_MENU(MENU_NET_TAP, b3Frame::wifiBackend<2>)
+EVT_MENU(MENU_NET_DOT11, b3Frame::wifiDot11)
+EVT_MENU(MENU_NET_CREDITS, b3Frame::wifiCredits)
 EVT_MENU(GPU_SETTINGS, b3Frame::gpuSettings)
 EVT_MENU(PATH_SETTINGS, b3Frame::pathSettings)
 EVT_MENU(INPUT_BINDINGS, b3Frame::inputBindings)
@@ -89,6 +99,14 @@ b3Frame::b3Frame(): wxFrame(nullptr, wxID_ANY, "3Beans") {
     settingsMenu->AppendCheckItem(FPS_LIMITER, "&FPS Limiter");
     settingsMenu->AppendCheckItem(CART_AUTO_BOOT, "&Cart Auto-Boot");
     settingsMenu->AppendSubMenu(dspMenu, "&DSP Backend");
+    wxMenu *netMenu = new wxMenu();
+    netMenu->AppendRadioItem(MENU_NET_OFF, "&Off");
+    netMenu->AppendRadioItem(MENU_NET_SLIRP, "&User-Mode NAT (libslirp)");
+    netMenu->AppendRadioItem(MENU_NET_TAP, "&TAP Device (Linux)");
+    netMenu->AppendSeparator();
+    netMenu->AppendCheckItem(MENU_NET_DOT11, "Use &802.11 Data Frames");
+    netMenu->AppendCheckItem(MENU_NET_CREDITS, "Send HTC &Credit Reports");
+    settingsMenu->AppendSubMenu(netMenu, "&Network (restart to apply)");
     settingsMenu->AppendSeparator();
     settingsMenu->Append(GPU_SETTINGS, "&GPU Settings");
     settingsMenu->Append(PATH_SETTINGS, "&Path Settings");
@@ -130,6 +148,9 @@ b3Frame::b3Frame(): wxFrame(nullptr, wxID_ANY, "3Beans") {
     settingsMenu->Check(FPS_LIMITER, Settings::fpsLimiter);
     settingsMenu->Check(CART_AUTO_BOOT, Settings::cartAutoBoot);
     dspMenu->Check(DSP_INTERP + std::min(Settings::dspBackend, 1), true);
+    netMenu->Check(MENU_NET_OFF + std::min(Settings::wifiBackend, 2), true);
+    netMenu->Check(MENU_NET_DOT11, Settings::wifiDot11);
+    netMenu->Check(MENU_NET_CREDITS, Settings::wifiCredits);
 
     // Prepare a joystick if one is connected
     joystick = new wxJoystick();
@@ -383,6 +404,24 @@ void b3Frame::cartAutoBoot(wxCommandEvent &event) {
 template <int i> void b3Frame::dspBackend(wxCommandEvent &event) {
     // Set the DSP backend to a specific value
     Settings::dspBackend = i;
+    Settings::save();
+}
+
+template <int i> void b3Frame::wifiBackend(wxCommandEvent &event) {
+    // Set the network backend; it's opened the next time the guest connects
+    Settings::wifiBackend = i;
+    Settings::save();
+}
+
+void b3Frame::wifiDot11(wxCommandEvent &event) {
+    // Toggle between 802.3 and 802.11 data frames for the guest
+    Settings::wifiDot11 = !Settings::wifiDot11;
+    Settings::save();
+}
+
+void b3Frame::wifiCredits(wxCommandEvent &event) {
+    // Toggle HTC credit reports after guest data frames
+    Settings::wifiCredits = !Settings::wifiCredits;
     Settings::save();
 }
 

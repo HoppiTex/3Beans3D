@@ -79,6 +79,7 @@ Core::Core(std::string &cartPath, std::function<void()> *contextFunc): aes(*this
     tasks[SDMMC1_WRITE_BLOCK] = std::bind(&SdMmc::writeBlock, &sdMmcs[1]);
     tasks[WIFI_READ_BLOCK] = std::bind(&Wifi::readBlock, &wifi);
     tasks[WIFI_WRITE_BLOCK] = std::bind(&Wifi::writeBlock, &wifi);
+    tasks[WIFI_NET_POLL] = std::bind(&Wifi::netPoll, &wifi);
     tasks[NTR_WORD_READY] = std::bind(&Cartridge::ntrWordReady, &cartridge);
     tasks[CTR_WORD_READY] = std::bind(&Cartridge::ctrWordReady, &cartridge);
 
