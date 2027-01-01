@@ -318,8 +318,8 @@ void Wifi::readBlock() {
     }
 
     // Change to read or idle state based on blocks left and trigger a DRQ
+    // The address was already advanced byte by byte above (if incrementing), so the next block just continues
     cardStatus = (cardStatus & ~0x1E00) | ((curBlock ? 0x5 : 0x4) << 9);
-    curAddress += blockLen;
     core.cdmas[CDMA0].setDrq(0x4);
     core.cdmas[CDMA1].setDrq(0x4);
 }
@@ -334,7 +334,6 @@ void Wifi::writeBlock() {
 
     // Change state and trigger a DRQ or end interrupt based on blocks left
     cardStatus = (cardStatus & ~0x1E00) | ((curBlock ? 0x6 : 0x4) << 9);
-    curAddress += blockLen;
     if (!curBlock) return extInterrupt(2);
     core.cdmas[CDMA0].setDrq(0x4);
     core.cdmas[CDMA1].setDrq(0x4);

@@ -107,6 +107,10 @@ it does.
     saved network. Two things were wrong after that: DSi/3DS data packets have a **2-byte** WMI data header (RSSI,
     info), not 4 bytes, so message 1 was parsed shifted; and NWM's heartbeat challenge (extension command 0x2E, WMIX
     id `0x2008`) was not answered (reply: extension event `0x1010` with id `0x3007`, cookie and source).
+14. **Multi-block SDIO transfers (bug inherited from 3Beans).** The transfer address was advanced byte by byte and then
+    advanced again by the block length after every block. Single-block transfers were unaffected, which is why this only
+    showed with the first packet larger than 128 bytes (WPA2 message 1): the second block was read from mailbox 1
+    ("RX FIFO 1 drained" in the log), the rest of the packet stayed in mailbox 0 and the host never recovered.
 9. **Scan flows.** NWM uses two flows: a scan with a random 32-character decoy SSID and the PROBED_SSID filter, and a
    saved-profile flow (probed SSID, scan parameters with the connect-scan flag, channel parameters, no START_SCAN).
    The decoy SSID is not reported as a network.
